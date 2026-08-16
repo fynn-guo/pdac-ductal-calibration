@@ -1,0 +1,32 @@
+# Public Snakemake entry point for the single-cell workflow components.
+#
+# This file intentionally omits legacy GEO download examples. The manuscript
+# scRNA-seq analysis uses GSA CRA001160 /
+# BioProject PRJCA001063-derived matrices.
+
+configfile: "config/environment.yaml"
+
+rule all:
+    input:
+        "results/Fig1_Integration/Figure1_UMAP.pdf"
+
+include: "rules/scanpy_qc.smk"
+include: "rules/sc_visualization.smk"
+
+rule sc_qc:
+    input:
+        "results/Fig1_Integration/pancreas_combined_raw.h5ad"
+    output:
+        "data/processed/pancreas_post_qc_samples_35.h5ad"
+    conda:
+        "../config/environment.yaml"
+    script:
+        "scripts/scRNA_step1_qc.py"
+
+rule generate_figure1:
+    input:
+        "results/pancreas_integrated.h5ad"
+    output:
+        "results/figures/Figure1_combined_plots.pdf"
+    script:
+        "scripts/scRNA_step3_clustering_markers.py"

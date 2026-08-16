@@ -1,0 +1,3 @@
+"dataset","n","events","covariates"
+"TCGA-PAAD",176,92,"age;sex;stage;therapy"
+"QCMG/ICGC RNA-seq",96,64,"age;sex;stage"

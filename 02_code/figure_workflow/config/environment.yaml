@@ -1,0 +1,39 @@
+name: pancreas_ml_env
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults  # 强制跳过带有商业警告的默认频道，大幅提速
+dependencies:
+  # 核心环境
+  - python=3.10
+  - pip
+  - ipykernel     # 解决 Jupyter 识别问题
+  - pyyaml         # 解决 import yaml 报错
+
+  # 单细胞分析 (自动处理 igraph, louvain, leidenalg 等底层依赖)
+  - scanpy
+  - python-igraph
+  - leidenalg
+
+  # 机器学习与统计
+  - scikit-learn
+  - xgboost
+  - lightgbm
+  - statsmodels
+  - shap
+
+  # 生信特化与生存分析
+  - lifelines
+  - gseapy
+
+  # 基础数据处理与绘图
+  - scipy
+  - matplotlib
+  - seaborn
+  - tqdm
+  - openpyxl
+  - requests
+
+  # R 语言环境 (用于批次校正等)
+  - r-base
+  - bioconductor-sva

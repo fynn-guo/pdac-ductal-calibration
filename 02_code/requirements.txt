@@ -1,0 +1,14 @@
+# Python packages used by the single-cell and machine-learning workflow.
+scanpy
+scikit-learn
+gseapy
+lifelines
+scipy
+statsmodels
+matplotlib
+seaborn
+pandas
+numpy
+requests
+tqdm
+openpyxl

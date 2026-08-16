@@ -1,0 +1,25 @@
+bioconda
+bioconductor-sva
+conda-forge
+gseapy
+ipykernel     # 解决 Jupyter 识别问题
+leidenalg
+lifelines
+lightgbm
+matplotlib
+nodefaults  # 强制跳过带有商业警告的默认频道，大幅提速
+openpyxl
+pip
+python
+python-igraph
+pyyaml         # 解决 import yaml 报错
+r-base
+requests
+scanpy
+scikit-learn
+scipy
+seaborn
+shap
+statsmodels
+tqdm
+xgboost
