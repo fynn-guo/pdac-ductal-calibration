@@ -1,0 +1,11 @@
+*.h5ad
+*.rds
+*.RData
+*.tsv.gz
+*.zip
+*.pdf
+*.jpg
+*.tif
+.venv/
+__pycache__/
+.DS_Store

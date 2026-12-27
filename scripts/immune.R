@@ -1,0 +1,32 @@
+.libPaths(c("Rlib",.libPaths()))
+library(tidyestimate)
+source("xCell.R")
+load("input/xCell.data.rda")
+gs=unclass(xCell.data$signatures)
+sets=lapply(gs,attr,"geneIds")
+names(sets)=sapply(gs,attr,"setName")
+# ssGSEA integrated running sum using ranked input, alpha=0.25 and no scaling.
+rawEnrichmentAnalysis=function(expr,signatures,genes,...){
+ e=expr[intersect(rownames(expr),genes),]
+ n=nrow(e)
+ stopifnot(n>=5000)
+ ix=lapply(sets,function(g)which(rownames(e)%in%g))
+ print(sum(lengths(ix)==0));ix=ix[lengths(ix)>0]
+ scores=apply(e,2,function(v){
+ r=rank(v,ties.method="average")
+ pos=rank(r,ties.method="last")
+ w=rank(r,ties.method="first")^.25
+ sapply(ix,function(i)weighted.mean(pos[i],w[i])-(n*(n+1)/2-sum(pos[i]))/(n-length(i)))
+ })
+ scores=scores-apply(scores,1,min)
+ ct=sub("%.*","",rownames(scores))
+ rowsum(scores,ct)/as.vector(table(ct))
+}
+for(k in c("TCGA","QCMG")){
+ x=read.delim(paste0(k,".tsv.gz"),row.names=1,check.names=FALSE)
+ e=estimate_score(filter_common_genes(x,id="hgnc_symbol",tell_missing=FALSE),is_affymetrix=FALSE)
+ print(head(e))
+ write.csv(e,paste0(k,"_estimate.csv"),row.names=FALSE)
+ a=xCellAnalysis(as.matrix(x))
+ write.csv(t(a),paste0(k,"_xcell.csv"))
+}

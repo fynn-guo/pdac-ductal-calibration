@@ -1,0 +1,6 @@
+"cohort","n","basal_genes","classical_genes","linear_detected"
+"TCGA",176,25,23,FALSE
+"QCMG",96,23,21,FALSE
+"GSE71729",123,25,25,FALSE
+"GSE57495",63,22,23,FALSE
+"CPTAC",137,23,23,TRUE
