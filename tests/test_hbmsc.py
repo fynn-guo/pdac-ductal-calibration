@@ -10,6 +10,7 @@ from hbmsc import (
     run_layer2_loco_ppc,
     fit_layer3_jzs_attribution,
     rank_inverse_normal,
+    DeconfSurv,
 )
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "summary_results"
@@ -49,6 +50,20 @@ class TestHBMSC(unittest.TestCase):
     def test_rank_int_zero_mean(self):
         z = rank_inverse_normal([1, 2, 3, 100, 1000])
         self.assertAlmostEqual(float(np.mean(z)), 0.0, places=6)
+
+    def test_deconfsurv_fit_predict(self):
+        rng = np.random.default_rng(7)
+        n = 180
+        cohorts = np.repeat(["C1", "C2", "C3"], 60)
+        C = rng.normal(0, 1, (n, 2))
+        z_true = rng.normal(0, 1, n)
+        X = np.column_stack([z_true + 0.8 * C[:, 0], -0.6 * z_true + 0.5 * C[:, 1], rng.normal(0, 1, n)])
+        T = rng.exponential(scale=np.exp(-0.7 * z_true))
+        E = np.ones(n, dtype=int)
+        m = DeconfSurv(use_orthogonalization=True, use_invariance=True).fit(X[:120], C[:120], T[:120], E[:120], cohorts[:120])
+        preds = m.predict(X[120:], C[120:])
+        self.assertEqual(len(preds), 60)
+        self.assertGreater(float(np.corrcoef(preds, z_true[120:])[0, 1]), 0.6)
 
 
 if __name__ == "__main__":

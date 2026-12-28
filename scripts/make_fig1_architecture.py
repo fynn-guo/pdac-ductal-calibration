@@ -50,12 +50,12 @@ def arrow(x1, y1, x2, y2, col=NAVY, lw=1.6, rad=0.0):
 
 # ── TOP BANNER: TITLE & PROBLEM STATEMENT ──
 box(1.5, 88.0, 97.0, 10.2, "#EEF3F8", NAVY, lw=1.6, r=1.4)
-ax.text(50.0, 95.1, "HB-MSC: Three-Layer Hierarchical Bayesian Multi-Scale Calibration Protocol",
-        ha="center", va="center", fontsize=13.5, fontweight="bold", color=NAVY, zorder=5)
+ax.text(50.0, 95.1, "HB-MSC + DeconfSurv: Bayesian Calibration & Deconfounded Survival ML Protocol",
+        ha="center", va="center", fontsize=13.0, fontweight="bold", color=NAVY, zorder=5)
 ax.text(50.0, 90.8,
-        "Core Problem: Why do near-ceiling single-cell classifiers (ROC-AUC > 0.97) fail in clinical cohorts?\n"
-        "Solution: Replace fragmented frequentist P < 0.05 checks with exact quadrature posteriors, Bayes factors, and predictive calibration.",
-        ha="center", va="center", fontsize=8.8, color=DARK, linespacing=1.35, zorder=5)
+        "Core Problem: Why do near-ceiling single-cell classifiers (ROC-AUC > 0.97) fail in clinical cohorts — and how can we rescue them?\n"
+        "Solution: Three-layer exact Hierarchical Bayesian auditing + learned compositional orthogonalization (DeconfSurv) achieving 5/5-cohort LOCO SOTA.",
+        ha="center", va="center", fontsize=8.6, color=DARK, linespacing=1.35, zorder=5)
 
 # ── THREE LAYER COLUMNS (y = 33.5 to 84.0) ──
 cols = [
@@ -177,13 +177,13 @@ outcomes = [
         ),
     ),
     dict(
-        x=67.4, w=30.0, badge="CLINICAL UTILITY FAILED", bcol=AMBER, bg="#FEF9EB",
-        title="PDAC8 Bulk Survival vs. Moffitt Basal-like",
+        x=67.4, w=30.0, badge="DECONFSURV ML SOTA", bcol=BLUE, bg="#EFF6FD",
+        title="Orthogonalized Survival ML Rescue (n = 595)",
         body=(
-            "• scRNA ROC-AUC 0.979 vs. bulk C-index 0.550\n"
-            "• MCID $P(\\mathrm{HR} > 1.25)$: 46.7% vs. Moffitt 95.0%\n"
-            "• Paired superiority $P = 0.977$ (BF = 43.3; 10/10 LOCO)\n"
-            "• Myeloid-driven: $\\log_{10}\\mathrm{BF}_{21} = +15.20$ (TCGA), $+5.05$ (QCMG)"
+            "• Raw PDAC8 fails (C = 0.550; CPTAC HR = 1.01)\n"
+            "• Myeloid-driven: $\\log_{10}\\mathrm{BF}_{21} = +15.20$ (TCGA)\n"
+            "• Deconf-PDAC8 rescues CPTAC (HR = 1.42, C = 0.60)\n"
+            "• DeconfSurv SOTA: C = 0.637 (5/5 > 0.60; MCID 97.1%)"
         ),
     ),
 ]
@@ -196,7 +196,7 @@ for o in outcomes:
     ax.text(o["x"] + 1.0, 8.8, o["body"], ha="left", va="center", fontsize=7.3, color=DARK, linespacing=1.42, zorder=5)
 
 # Footer note with package name
-ax.text(98.5, 0.7, "Open-source deterministic Python engine: hbmsc v2.1.0 (pip installable CLI & API; seed 20261228; zero MCMC convergence variance)",
+ax.text(98.5, 0.7, "Open-source deterministic Python package & ML engine: hbmsc v3.0.0 (HB-MSC + DeconfSurv; pip installable CLI & API; automated unit tests)",
         ha="right", va="center", fontsize=7.0, style="italic", color=MUTED)
 
 out_pdf = REV / "Figure1_HBMSC_Architecture.pdf"

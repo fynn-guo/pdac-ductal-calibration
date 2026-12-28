@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hbmsc"
-version = "2.1.0"
-description = "Hierarchical Bayesian Multi-Scale Calibration (HB-MSC) protocol for auditing single-cell-to-clinical biomarker translation"
+version = "3.0.0"
+description = "HB-MSC and DeconfSurv: Hierarchical Bayesian calibration and orthogonalized survival machine learning"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
@@ -17,6 +17,7 @@ dependencies = [
   "numpy>=1.21",
   "pandas>=1.4",
   "scipy>=1.8",
+  "lifelines>=0.27",
 ]
 
 [project.scripts]
