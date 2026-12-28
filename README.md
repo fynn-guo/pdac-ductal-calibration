@@ -1,31 +1,37 @@
-# PDAC8 ductal evolution and calibration
+# `hbmsc` (`v2.1.0`) — Hierarchical Bayesian Multi-Scale Calibration Protocol
 
-This repository brings together two analyses of pancreatic ductal adenocarcinoma (PDAC). The original study developed the PDAC8 signature. The calibration study examines how single-cell classification, specimen-level contrasts and survival associations compare across cohorts.
+Reusable, deterministic, exact-quadrature Python package, CLI, and PDAC multi-omics benchmark for:
 
-## Choose a workflow
+> **HB-MSC: A Hierarchical Bayesian Multi-Scale Calibration Protocol Dissociating Single-Cell Classification from Clinical Prognosis and Myeloid Admixture**  
+> Raoqiong Wang†, Mengnan Liu†, Wei Meng†, Linshen Mao, Xiaolin Lai, Houping Xu*, Xuefei Guo*, Chunxiang Zhang*
 
-| Version | Analysis | Code | Included outputs |
-| --- | --- | --- | --- |
-| [v0.1.0](README_v0.1.0.md) | Original single-cell workflow and two-cohort PDAC8 validation | [Figures 1–5](02_code/figure_workflow/) and [Figure 6](02_code/clinical_validation/) | [Clinical tables](03_results/tables/clinical_validation/) and [panels](03_results/figures/clinical_validation/) |
-| v1.0.0 | Paired ductal analysis, regulatory inference and five-cohort comparison with Moffitt Basal-like | [Calibration scripts](scripts/) | [Cohort estimates](summary_results/moffitt_benchmark_cohorts.csv) and [meta-analysis](summary_results/moffitt_benchmark_meta.csv) |
-| [v2.0.0](README_v2.0.0.md) | Adds hierarchical Bayesian analyses of single-cell contrasts, survival and admixture | [Bayesian models](scripts/run_hierarchical_bayesian_calibration.py) and [Figure 7](scripts/make_fig7_bayesian.py) | [Model summaries](summary_results/bayes_master_summary.json) and [tables](summary_results/) |
+## Quick Install & Usage
 
-Each tag points to its original snapshot. The [manuscript](manuscript_PDAC.md), reporting checklists, [data availability statement](DATA_AVAILABILITY.md) and [audit](08_audit/) in the original release describe v0.1.0. Use the [calibration study notes](README_v2.0.0.md) for the later study.
+```bash
+pip install .
+python -m unittest discover -s tests -v
+hbmsc demo
+```
 
-## Running the analyses
+### Run on Your Own Multi-Omics Dataset (Any Cancer or Disease)
+```bash
+# Layer 1: Single-cell hierarchical partial pooling (CSV columns: delta, n1, n2)
+hbmsc layer1 --csv paired_specimens.csv --prior hn_0.5
 
-The two Figure 6 scripts have the same filename and different inputs.
+# Layer 2: Multi-cohort Bayesian survival meta-analysis + MCID + LOCO check (CSV columns: cohort, beta, se)
+hbmsc layer2 --csv cohorts.csv --mcid-hr 1.25 --prior hn_0.5
 
-- **Original two-cohort analysis** retrieves TCGA-PAAD and QCMG data through cBioPortal. From the repository root, run the following command with R, survival and jsonlite installed.
+# Layer 3: Exact Rank-INT Zellner-Siow Bayes-factor confounding attribution (CSV columns: signature, intrinsic, confounder)
+hbmsc layer3 --csv bulk_cohort.csv
+```
 
-  ```sh
-  Rscript 02_code/clinical_validation/run_fig6_clinical_validation.R --outdir=03_results/clinical_validation
-  ```
+## Protocol Architecture
+- **Layer 1 (`hbmsc.fit_layer1_partial_pooling`)**: Exact 2D quadrature Normal–Normal hierarchical partial pooling ($\log_{10}\mathrm{BF}_{\text{hier/pool}}$, ICC, shrinkage weights $B_j$) resolving single-cell Simpson's paradox.
+- **Layer 2 (`hbmsc.fit_layer2_survival_meta`, `hbmsc.run_layer2_loco_ppc`)**: Exact 1D quadrature Bayesian random-effects survival meta-analysis, paired superiority, MCID exceedance $P(\mathrm{HR} > \delta)$, future-cohort predictive intervals, and leave-one-cohort-out (LOCO) predictive checks.
+- **Layer 3 (`hbmsc.fit_layer3_jzs_attribution`)**: Exact outlier-robust Rank-INT Zellner–Siow Cauchy-$g$ Bayes factors ($\log_{10}\mathrm{BF}_{21}$) and Gelman Bayesian $R^2$ confounding decomposition.
 
-- **Five-cohort calibration** uses [the revised Figure 6 script](scripts/run_fig6_clinical_validation.R) with prepared TCGA and QCMG tables under `out/` and RDS files for GSE71729, GSE57495 and CPTAC under `input/`. See the [cohort inputs](summary_results/bayes_layer2_cohort_inputs.csv) for the estimates used in the Bayesian survival analysis.
-
-The calibration scripts retain their original working-directory assumptions. Before running them, set the paths for your analysis workspace, including `REV` in the Bayesian and Figure 7 scripts. The scripts also depend on external files such as the single-cell matrices, `irm_cfg` for the immune workflow, and sample-level inputs for Bayesian layers 1 and 3. The summary tables alone cannot reproduce the full analysis.
-
-## Licensing
-
-The original project [MIT license](LICENSE) is retained. The bundled [xCell.R](scripts/xCell.R) by Dvir Aran is an unmodified copy from [xCell 1.1.0](https://github.com/dviraran/xCell/blob/20e2919eefd37e15af35f29f4944e30697098a28/R/xCell.R). Its [upstream license](https://github.com/dviraran/xCell/blob/20e2919eefd37e15af35f29f4944e30697098a28/DESCRIPTION) is [GPL-3](LICENSES/GPL-3.0.txt).
+## Repository Contents
+- `hbmsc/` — Installable Python package & CLI (`core.py`, `cli.py`)
+- `tests/test_hbmsc.py` — Automated unit & PDAC regression tests (4/4 passing in < 0.3 s)
+- `scripts/` — Full PDAC multi-omics benchmark scripts (QC, Scrublet, full-atlas 26,608-cell pySCENIC, CellPhoneDB, 5-cohort Moffitt survival & HARE calibration, Figures 1–7)
+- `summary_results/` — Verified aggregate CSVs & JSON summaries

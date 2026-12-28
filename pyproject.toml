@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hbmsc"
+version = "2.1.0"
+description = "Hierarchical Bayesian Multi-Scale Calibration (HB-MSC) protocol for auditing single-cell-to-clinical biomarker translation"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [
+  {name = "Xuefei Guo", email = "guoxf@tsinghua.edu.cn"},
+  {name = "Raoqiong Wang", email = "wrq1990@swmu.edu.cn"},
+]
+dependencies = [
+  "numpy>=1.21",
+  "pandas>=1.4",
+  "scipy>=1.8",
+]
+
+[project.scripts]
+hbmsc = "hbmsc.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["hbmsc*"]
