@@ -1,4 +1,4 @@
-# `hbmsc` (`v3.0.0`) — HB-MSC & DeconfSurv
+# `hbmsc` (`v3.1.0`) — HB-MSC & DeconfSurv
 
 Reusable, deterministic, exact-quadrature Python package, CLI, survival machine-learning engine (`DeconfSurv`), and PDAC multi-omics benchmark for:
 

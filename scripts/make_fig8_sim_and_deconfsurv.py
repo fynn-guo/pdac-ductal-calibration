@@ -48,51 +48,51 @@ AMBER  = "#D68910"
 PURPLE = "#6C4A8E"
 GREY   = "#7F8C8D"
 
-sim = pd.read_csv(REV / "route1_simulation_benchmark.csv")
+sim = pd.read_csv(REV / "evo_a100_sim_12k_summary.csv")
 st_t = pd.read_csv(REV / "route1_cohort_stage_table.csv")
-lb = pd.read_csv(REV / "deconfsurv_loco_leaderboard.csv")
-byc = pd.read_csv(REV / "deconfsurv_loco_by_cohort.csv")
+lb = pd.read_csv(REV / "deconfsurv_loco_leaderboard_v31.csv")
+byc = pd.read_csv(REV / "deconfsurv_loco_by_cohort_v31.csv")
 wts = pd.read_csv(REV / "deconfsurv_learned_weights.csv")
 
 def save_p(fig, name):
     fig.savefig(PANELS / f"{name}.pdf", bbox_inches="tight", pad_inches=0.08)
     plt.close(fig)
 
-# ── Panel A: Simulation RMSE across 3 Scenarios ──
+# ── Panel A: A100 1,000-Rep Simulation RMSE across Core 3 Scenarios ──
 fig, ax = plt.subplots(figsize=(4.4, 3.6))
 scens = [
-    ("A: Confounded Null (Simpson's Paradox)", "Scen. A\nConfounded Null"),
-    ("B: Masked Negative Effect", "Scen. B\nMasked Negative"),
-    ("C: True Positive + Myeloid Leakage", "Scen. C\nMyeloid Leakage"),
+    ("S1_Confounded_Null_Gauss", "Scen. A\nConfounded Null"),
+    ("S2_Masked_Neg_Gauss", "Scen. B\nMasked Negative"),
+    ("S3_Pos_MyeloidLeak_Gauss", "Scen. C\nMyeloid Leakage"),
 ]
 meths = [
-    ("Pooled_MWU", "Pooled MWU", RED),
-    ("Paired_Wilcoxon_19", "Paired Wilcoxon (19)", AMBER),
-    ("HardFilter_5_7", "Hard Filter >=5 (7)", GREY),
+    ("Pooled_Test", "Naive Pooled", RED),
+    ("Paired_Wilcoxon", "Paired Wilcoxon (19)", AMBER),
+    ("HardFilter_ge5", "Hard Filter >=5 (7)", GREY),
     ("HBMSC_Layer1", "HB-MSC Layer 1", TEAL),
 ]
 x = np.arange(len(scens)); w = 0.19
 for mi, (mk, lbl, col) in enumerate(meths):
     vals = [sim[(sim.scenario == s[0]) & (sim.method == mk)]["rmse"].iloc[0] for s in scens]
     pos = x + (mi - 1.5) * w
-    bars = ax.bar(pos, vals, width=w, color=col, alpha=0.90, label=lbl)
+    ax.bar(pos, vals, width=w, color=col, alpha=0.90, label=lbl)
     if mk == "HBMSC_Layer1":
         for xi, v in zip(pos, vals):
             ax.text(xi, v + 0.015, f"{v:.3f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=TEAL)
 ax.set_xticks(x); ax.set_xticklabels([s[1] for s in scens])
-ax.set_ylim(0, 0.82)
+ax.set_ylim(0, 0.84)
 ax.set_ylabel("Root mean squared error (RMSE)")
-ax.set_title("Simulation benchmark (100 reps): RMSE")
+ax.set_title("A100 simulation (1,000 reps/scen.): RMSE")
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, frameon=False)
 save_p(fig, "Figure8A")
 
-# ── Panel B: False-Sign Rate (Scen A & B) & Power (Scen B) ──
+# ── Panel B: False-Sign Rate (Scen A & B), Power (Scen B) & Coverage (Scen C) ──
 fig, ax = plt.subplots(figsize=(4.4, 3.6))
 metrics_b = [
-    ("A: Confounded Null (Simpson's Paradox)", "false_sign_rate", "False-Sign\n(Scen. A)"),
-    ("B: Masked Negative Effect", "false_sign_rate", "Sign Reversal\n(Scen. B)"),
-    ("B: Masked Negative Effect", "reject_rate", "Power\n(Scen. B)"),
-    ("C: True Positive + Myeloid Leakage", "coverage_95", "95% Coverage\n(Scen. C)"),
+    ("S1_Confounded_Null_Gauss", "false_sign_rate", "False-Sign\n(Scen. A)"),
+    ("S2_Masked_Neg_Gauss", "false_sign_rate", "Sign Reversal\n(Scen. B)"),
+    ("S2_Masked_Neg_Gauss", "reject_rate", "Power\n(Scen. B)"),
+    ("S3_Pos_MyeloidLeak_Gauss", "coverage_95", "95% Coverage\n(Scen. C)"),
 ]
 x = np.arange(len(metrics_b)); w = 0.19
 for mi, (mk, lbl, col) in enumerate(meths):
@@ -104,8 +104,8 @@ for mi, (mk, lbl, col) in enumerate(meths):
             ax.text(xi, v + 2.0, f"{v:.0f}%", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=TEAL)
 ax.set_xticks(x); ax.set_xticklabels([m[2] for m in metrics_b], fontsize=7.2)
 ax.set_ylim(0, 115)
-ax.set_ylabel("Rate across 100 replicates (%)")
-ax.set_title("Error control, power & coverage")
+ax.set_ylabel("Rate across 1,000 A100 replicates (%)")
+ax.set_title("Error control, power & coverage (A100)")
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, frameon=False)
 save_p(fig, "Figure8B")
 
@@ -143,17 +143,19 @@ ax.set_title("Stage-mix moderation & DeconfSurv stability")
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1, frameon=False, fontsize=6.8)
 save_p(fig, "Figure8C")
 
-# ── Panel D: Strict 5-Cohort LOCO SOTA Leaderboard ──
+# ── Panel D: Strict 5-Cohort LOCO SOTA Leaderboard (11 Models incl. A100 Fair-DL) ──
 fig, ax = plt.subplots(figsize=(4.4, 3.6))
 order_m = [
     ("DeconfSurv", "DeconfSurv (Ours)", TEAL),
+    ("Attention_Surv", "Attention-Surv (A100)", "#266D98"),
     ("ElasticNet_Cox", "ElasticNet-Cox (129g)", BLUE),
     ("Lasso_Cox", "Lasso-Cox (129g)", "#4A7BB7"),
     ("Moffitt_Basal", "Moffitt Basal-like", RED),
     ("PurIST", "PurIST (Clinical Ref.)", PURPLE),
     ("Deconf_PDAC8_Only", "Deconf-PDAC8 Only", "#2E9E83"),
-    ("DeepSurv", "DeepSurv (PyTorch)", AMBER),
+    ("DeepSurv_Tuned", "DeepSurv-Tuned (A100)", AMBER),
     ("GBoost_Cox", "GBoost-Cox (Trees)", "#8C6D46"),
+    ("ResNet_Surv", "ResNet-Surv (A100)", "#A0522D"),
     ("Raw_PDAC8", "Raw PDAC8", GREY),
 ]
 lb_idx = lb.set_index("model")
@@ -165,15 +167,15 @@ sigs = [int(lb_idx.loc[m[0], "sig_cohorts_of_5"]) for m in order_m]
 
 ax.axvline(0.60, color=TEAL, lw=0.9, ls=":", alpha=0.8)
 ax.axvline(0.50, color="#333333", lw=0.8, ls="--")
-ax.barh(y, means, height=0.62, color=cols, alpha=0.88)
-ax.scatter(mins, y, color="white", edgecolor="#111111", s=26, zorder=5, lw=0.9, label="Worst-cohort min C-index")
+ax.barh(y, means, height=0.64, color=cols, alpha=0.88)
+ax.scatter(mins, y, color="white", edgecolor="#111111", s=22, zorder=5, lw=0.85, label="Worst-cohort min C-index")
 for yi, mv, sv, col in zip(y, means, sigs, cols):
     fw = "bold" if yi == y[0] else "normal"
-    ax.text(mv + 0.005, yi, f"{mv:.3f} ({sv}/5)", va="center", ha="left", fontsize=6.7, fontweight=fw, color="#111111")
-ax.set_yticks(y); ax.set_yticklabels([m[1] for m in order_m], fontsize=7.2)
-ax.set_xlim(0.45, 0.725)
+    ax.text(mv + 0.005, yi, f"{mv:.3f} ({sv}/5)", va="center", ha="left", fontsize=6.3, fontweight=fw, color="#111111")
+ax.set_yticks(y); ax.set_yticklabels([m[1] for m in order_m], fontsize=6.7)
+ax.set_xlim(0.43, 0.728)
 ax.set_xlabel("5-cohort LOCO Harrell's C-index (mean bar; min dot)")
-ax.set_title("Strict LOCO SOTA benchmark (n = 595)")
+ax.set_title("11-model strict LOCO benchmark (A100 tuned)")
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1, frameon=False)
 save_p(fig, "Figure8D")
 
