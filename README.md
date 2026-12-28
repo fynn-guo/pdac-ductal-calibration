@@ -1,48 +1,31 @@
-# PDAC8-DuctalEvolution
+# PDAC8 ductal evolution and calibration
 
-Reproducible analysis package for the manuscript:
+This repository brings together two analyses of pancreatic ductal adenocarcinoma (PDAC). The original study developed the PDAC8 signature. The calibration study examines how single-cell classification, specimen-level contrasts and survival associations compare across cohorts.
 
-**A single-cell-defined molecular signature captures malignant ductal evolution and predicts prognosis in pancreatic ductal adenocarcinoma**
+## Choose a workflow
 
-## Repository Scope
+| Version | Analysis | Code | Included outputs |
+| --- | --- | --- | --- |
+| [v0.1.0](README_v0.1.0.md) | Original single-cell workflow and two-cohort PDAC8 validation | [Figures 1–5](02_code/figure_workflow/) and [Figure 6](02_code/clinical_validation/) | [Clinical tables](03_results/tables/clinical_validation/) and [panels](03_results/figures/clinical_validation/) |
+| v1.0.0 | Paired ductal analysis, regulatory inference and five-cohort comparison with Moffitt Basal-like | [Calibration scripts](scripts/) | [Cohort estimates](summary_results/moffitt_benchmark_cohorts.csv) and [meta-analysis](summary_results/moffitt_benchmark_meta.csv) |
+| [v2.0.0](README_v2.0.0.md) | Adds hierarchical Bayesian analyses of single-cell contrasts, survival and admixture | [Bayesian models](scripts/run_hierarchical_bayesian_calibration.py) and [Figure 7](scripts/make_fig7_bayesian.py) | [Model summaries](summary_results/bayes_master_summary.json) and [tables](summary_results/) |
 
-This repository is intended for code and derived results that support the submitted manuscript. It contains:
+Each tag points to its original snapshot. The [manuscript](manuscript_PDAC.md), reporting checklists, [data availability statement](DATA_AVAILABILITY.md) and [audit](08_audit/) in the original release describe v0.1.0. Use the [calibration study notes](README_v2.0.0.md) for the later study.
 
-- manuscript source and reporting checklists;
-- selected workflow scripts supporting Figures 1-5;
-- clinical validation code for the PDAC8 score;
-- derived clinical-validation summary tables;
-- figure panels and audit notes used for submission assembly.
+## Running the analyses
 
-Large single-cell matrices (`*.h5ad`, `*.rds`, `*.rda`) and raw public database downloads are not redistributed in this repository. They should be obtained from the public accessioned resources listed in `DATA_AVAILABILITY.md`.
+The two Figure 6 scripts have the same filename and different inputs.
 
-## Data Sources
+- **Original two-cohort analysis** retrieves TCGA-PAAD and QCMG data through cBioPortal. From the repository root, run the following command with R, survival and jsonlite installed.
 
-- Single-cell RNA-seq: GSA accession `CRA001160`, BioProject `PRJCA001063`.
-- Bulk clinical validation: TCGA-PAAD PanCancer Atlas and QCMG/ICGC PDAC RNA-seq cohorts accessed through cBioPortal.
-- Legacy GEO exploration files are not used as the current single-cell input for this manuscript.
+  ```sh
+  Rscript 02_code/clinical_validation/run_fig6_clinical_validation.R --outdir=03_results/clinical_validation
+  ```
 
-## Main Reproducible Analysis
+- **Five-cohort calibration** uses [the revised Figure 6 script](scripts/run_fig6_clinical_validation.R) with prepared TCGA and QCMG tables under `out/` and RDS files for GSE71729, GSE57495 and CPTAC under `input/`. See the [cohort inputs](summary_results/bayes_layer2_cohort_inputs.csv) for the estimates used in the Bayesian survival analysis.
 
-Selected single-cell, regulatory, cell-communication, and machine-learning workflow scripts supporting Figures 1-5 are provided under:
+The calibration scripts retain their original working-directory assumptions. Before running them, set the paths for your analysis workspace, including `REV` in the Bayesian and Figure 7 scripts. The scripts also depend on external files such as the single-cell matrices, `irm_cfg` for the immune workflow, and sample-level inputs for Bayesian layers 1 and 3. The summary tables alone cannot reproduce the full analysis.
 
-```text
-02_code/figure_workflow/
-```
+## Licensing
 
-The cross-cohort clinical validation of the PDAC8 score for Figure 6 can be rerun with:
-
-```bash
-Rscript 02_code/clinical_validation/run_fig6_clinical_validation.R --outdir=03_results/clinical_validation
-```
-
-The script retrieves expression and clinical data from cBioPortal, calculates the predefined PDAC8 score as the mean of cohort-wise per-gene z-scored expression values for `SPP1`, `B2M`, `CD74`, `IFI44L`, `CXCL6`, `SLCO2A1`, `CXCL11`, and `CXCL10`, and writes Cox models, C-index tables, Kaplan-Meier plots, 24-month ROC plots, calibration plots, and decision-curve plots.
-
-The Figure 1-5 workflow code is provided for transparency and method review. Full reruns require large public scRNA-seq-derived matrices and local intermediate files that are not redistributed in this GitHub repository.
-
-## Current Validation Summary
-
-- TCGA-PAAD: `n = 176`, events `= 92`; adjusted HR for PDAC8 score `= 1.28`, 95% CI `1.06-1.56`, `P = 0.012`; C-index `0.584` for score-only and `0.635` for the combined model.
-- QCMG/ICGC: `n = 96`, events `= 64`; adjusted HR `= 1.43`, 95% CI `1.09-1.87`, `P = 0.0091`; C-index `0.605` for score-only and `0.621` for the combined model.
-
-CA19-9 was not available in these public cohorts; comparisons are therefore against stage-only, clinical-only, score-only, and combined models.
+The original project [MIT license](LICENSE) is retained. The bundled [xCell.R](scripts/xCell.R) by Dvir Aran is an unmodified copy from [xCell 1.1.0](https://github.com/dviraran/xCell/blob/20e2919eefd37e15af35f29f4944e30697098a28/R/xCell.R). Its [upstream license](https://github.com/dviraran/xCell/blob/20e2919eefd37e15af35f29f4944e30697098a28/DESCRIPTION) is [GPL-3](LICENSES/GPL-3.0.txt).

@@ -26,3 +26,24 @@ __pycache__/
 07_submission/
 scripts/*_ci.sh
 .github/workflows/*-ci.yml
+
+# Calibration analysis files and local environments
+*.h5ad
+*.rds
+*.RData
+*.tsv.gz
+*.zip
+*.pdf
+*.jpg
+*.tif
+.venv/
+*.rda
+/input/
+/out/
+/cache/
+/scripts/input/
+/scripts/out/
+/scripts/cache/
+*_patient_master.csv
+*_expr_panel.csv
+bayes_export_*.csv
