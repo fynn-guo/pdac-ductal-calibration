@@ -23,12 +23,12 @@ def main(argv=None):
     p2.add_argument("--mcid-hr", type=float, default=1.25)
     p2.add_argument("--prior", default="hn_0.5", choices=["hn_0.5", "hn_0.25", "hc_0.25"])
 
-    p3 = sub.add_parser("layer3", help="Run Layer 3 exact JZS Bayes-factor confounding attribution")
+    p3 = sub.add_parser("layer3", help="Run Layer 3 JZS regression comparison")
     p3.add_argument("--csv", required=True, help="CSV with columns: signature, intrinsic, confounder")
     p3.add_argument("--raw-scale", action="store_true", help="Disable Rank-INT robust transformation")
 
     p_demo = sub.add_parser("demo", help="Reproduce headline PDAC benchmark metrics from bundled summary_results/")
-    p_demo.add_argument("--data-dir", default=str(Path(__file__).resolve().parent.parent / "summary_results"))
+    p_demo.add_argument("--data-dir", default=str(Path(__file__).resolve().parent / "example"))
 
     args = parser.parse_args(argv)
     if args.cmd == "layer1":

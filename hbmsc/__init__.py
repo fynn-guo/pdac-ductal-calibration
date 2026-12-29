@@ -9,7 +9,7 @@ from .core import (
 
 from .deconfsurv import DeconfSurv
 
-__version__ = "3.1.0"
+__version__ = "3.2.0"
 __all__ = [
     "fit_layer1_partial_pooling",
     "fit_layer2_survival_meta",

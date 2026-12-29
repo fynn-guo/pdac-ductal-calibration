@@ -11,27 +11,20 @@ def _fit_scaler(X):
     return mu, sd
 
 
-def _cox_nll_and_grad(beta, X, T, E):
-    eta = np.clip(X @ beta, -30.0, 30.0)
-    order = np.argsort(-T)
-    eta_s, E_s, X_s = eta[order], E[order], X[order]
-    exp_eta = np.exp(eta_s)
-    cum_exp = np.cumsum(exp_eta) + 1e-12
-    cum_X_exp = np.cumsum(X_s * exp_eta[:, None], axis=0)
-    n_ev = max(float(E_s.sum()), 1.0)
-    ev = E_s == 1
-    nll = -np.sum(eta_s[ev] - np.log(cum_exp[ev])) / n_ev
-    grad = -np.sum(X_s[ev] - cum_X_exp[ev] / cum_exp[ev, None], axis=0) / n_ev
-    return float(nll), grad
-
-
+def _cox_nll_and_grad(beta,X,t,e):
+ i=np.argsort(-t)
+ t=t[i];e=e[i];X=X[i];eta=X@beta
+ w=np.exp(eta-eta.max())
+ end=np.searchsorted(-t,-t[e==1],side='right')-1
+ den=w.cumsum()[end]
+ return (np.log(den)+eta.max()-eta[e==1]).mean(),((X*w[:,None]).cumsum(0)[end]/den[:,None]-X[e==1]).mean(0)
 class DeconfSurv:
     """
-    Leak-free three-stage deconfounded survival representation learner:
+    Training-fold three-stage deconfounded survival representation learner:
       1. Ridge-regularized compositional orthogonalization removing microenvironment
          confounders C strictly estimated on training cohorts.
       2. Cohort-stratified Breslow Cox partial likelihood + V-REx cross-cohort variance penalty.
-      3. Nested inner-LOCO hyperparameter selection (zero test-cohort leakage).
+      3. Nested inner-LOCO hyperparameter selection (on training folds).
     """
     def __init__(self, use_orthogonalization=True, use_invariance=True, ridge_c=1.0):
         self.use_orth = use_orthogonalization

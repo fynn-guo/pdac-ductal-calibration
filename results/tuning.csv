@@ -1,0 +1,51 @@
+model,heldout,selected
+full,TCGA,"(4.0, 0.5)"
+full,QCMG,"(4.0, 0.0)"
+full,GSE71729,"(4.0, 0.0)"
+full,GSE57495,"(4.0, 0.0)"
+full,CPTAC,"(1.5, 0.0)"
+noInv,TCGA,"(4.0, 0.0)"
+noInv,QCMG,"(4.0, 0.0)"
+noInv,GSE71729,"(4.0, 0.0)"
+noInv,GSE57495,"(4.0, 0.0)"
+noInv,CPTAC,"(1.5, 0.0)"
+noOrth,TCGA,"(0.05, 0.0)"
+noOrth,QCMG,"(1.5, 0.0)"
+noOrth,GSE71729,"(4.0, 0.0)"
+noOrth,GSE57495,"(4.0, 0.0)"
+noOrth,CPTAC,"(4.0, 0.0)"
+ridge9,TCGA,"(0.05, 0.0)"
+ridge9,QCMG,"(1.5, 0.0)"
+ridge9,GSE71729,"(4.0, 0.0)"
+ridge9,GSE57495,"(4.0, 0.0)"
+ridge9,CPTAC,"(4.0, 0.0)"
+ridge12,TCGA,"(0.05, 0.0)"
+ridge12,QCMG,"(0.5, 0.0)"
+ridge12,GSE71729,"(0.5, 0.0)"
+ridge12,GSE57495,"(1.5, 0.0)"
+ridge12,CPTAC,"(0.2, 0.0)"
+eight_orth,TCGA,"(4.0, 0.0)"
+eight_orth,QCMG,"(4.0, 0.0)"
+eight_orth,GSE71729,"(4.0, 0.0)"
+eight_orth,GSE57495,"(4.0, 2.0)"
+eight_orth,CPTAC,"(4.0, 0.0)"
+eight_noOrth,TCGA,"(4.0, 0.0)"
+eight_noOrth,QCMG,"(4.0, 0.0)"
+eight_noOrth,GSE71729,"(0.2, 0.0)"
+eight_noOrth,GSE57495,"(1.5, 2.0)"
+eight_noOrth,CPTAC,"(1.5, 2.0)"
+SmoothL1,TCGA,0.25
+SmoothL1,QCMG,0.08
+SmoothL1,GSE71729,0.25
+SmoothL1,GSE57495,0.25
+SmoothL1,CPTAC,0.25
+ElasticNet,TCGA,0.25
+ElasticNet,QCMG,0.25
+ElasticNet,GSE71729,0.25
+ElasticNet,GSE57495,0.25
+ElasticNet,CPTAC,0.25
+Boost,TCGA,"(80, 1)"
+Boost,QCMG,"(30, 1)"
+Boost,GSE71729,"(80, 1)"
+Boost,GSE57495,"(80, 2)"
+Boost,CPTAC,"(30, 1)"

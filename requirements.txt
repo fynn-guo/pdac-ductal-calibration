@@ -1,0 +1,8 @@
+numpy>=1.22
+scipy>=1.9
+pandas>=1.5
+lifelines>=0.27
+torch>=2
+scikit-learn>=1.1
+matplotlib>=3.5
+Pillow>=8.0.1

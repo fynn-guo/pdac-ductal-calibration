@@ -1,4 +1,4 @@
-"""Core exact-quadrature statistical engine for HB-MSC (Layers 1-3)."""
+"""Core numerical quadrature statistical engine for HB-MSC (Layers 1-3)."""
 import math
 from typing import Dict, Optional, Sequence, Tuple
 
@@ -33,10 +33,10 @@ def fit_layer1_partial_pooling(
     seed: int = 20261228,
 ) -> Dict:
     """
-    Layer 1: Exact Normal-Normal Hierarchical Bayesian Partial-Pooling Model.
+    Layer 1: Normal-Normal Hierarchical Bayesian Partial-Pooling Model.
       Delta_j | theta_j, sigma_w ~ N(theta_j, sigma_w^2 * v_j),  v_j = 1/n1_j + 1/n2_j
       theta_j | mu, tau          ~ N(mu, tau^2)
-    Returns exact marginal-likelihood Bayes factor log10 BF(hier vs complete pooling),
+    Returns numerical marginal-likelihood Bayes factor log10 BF(hier vs complete pooling),
     posterior summaries of (mu, tau, sigma_w, ICC), and per-specimen shrunk posteriors.
     """
     rng = np.random.default_rng(seed)
@@ -141,7 +141,7 @@ def fit_layer2_survival_meta(
     seed: int = 20261228,
 ) -> Dict:
     """
-    Layer 2: Exact Hierarchical Bayesian Random-Effects Survival Meta-Analysis.
+    Layer 2: Hierarchical Bayesian Random-Effects Survival Meta-Analysis.
     Computes pooled HR posterior, MCID exceedance P(HR > mcid_hr | data), and
     future-cohort posterior predictive distribution HR_new = exp(theta_new).
     """
@@ -284,7 +284,7 @@ def fit_layer3_jzs_attribution(
     seed: int = 20261228,
 ) -> Dict:
     """
-    Layer 3: Exact Zellner-Siow (JZS) Bayesian Mechanistic Attribution & Confounding Decomposition.
+    Layer 3: Zellner-Siow (JZS) Bayesian model comparison.
     Compares M0 (Null), M1 (Tumor-Intrinsic), M2 (Confounder/Admixture), M3 (Dual-Axis).
     """
     rng = np.random.default_rng(seed)

@@ -47,3 +47,11 @@ scripts/*_ci.sh
 *_patient_master.csv
 *_expr_panel.csv
 bayes_export_*.csv
+
+# Private refit inputs, generated files and local environments
+/work/
+/plots/
+/build/
+/dist/
+*.egg-info/
+.env

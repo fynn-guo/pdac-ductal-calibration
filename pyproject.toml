@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hbmsc"
-version = "3.1.0"
+version = "3.2.0"
 description = "HB-MSC and DeconfSurv: Hierarchical Bayesian calibration and orthogonalized survival machine learning"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
 authors = [
-  {name = "Xuefei Guo", email = "guoxf@tsinghua.edu.cn"},
+  {name = "Xuefei Guo", email = "guoxf@mail.tsinghua.edu.cn"},
   {name = "Raoqiong Wang", email = "wrq1990@swmu.edu.cn"},
 ]
 dependencies = [
@@ -25,3 +25,6 @@ hbmsc = "hbmsc.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["hbmsc*"]
+
+[tool.setuptools.package-data]
+hbmsc = ["example/*.csv"]
