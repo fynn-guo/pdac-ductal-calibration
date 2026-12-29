@@ -42,6 +42,13 @@ Run these in a working copy. Scripts overwrite derived results in results/. Use 
 
 The first command reconstructs contrasts from all_sample and strict_sample, repeats tumour deletions and cohort checks, refits stage sensitivity models and controls FDR in the external summary. The external precision script resamples tumour and adjacent units separately and omits each of the three controls. Simulation runs 12 settings with an extra matched adjustment arm on the same S3 replicates. Stress runs six additional settings. Panels uses included aggregate results for all figures. Panel 7 uses archived posterior R² intervals. The reimplementation in bulk.py returns medians with independent Monte Carlo draws. Use Arial or substitute an available sans-serif typeface. Script outputs are separate PDF, SVG and TIFF files.
 
+### Reproduce upgraded Figure 8 & fair classical baselines
+
+To reproduce the 1,000-replicate fair S1–S3 classical statistical baseline table (`summary_results/fair_s1_s3_statistical_baselines.csv`, giving all paired/hierarchical methods identical leakage-adjusted contrasts in S3) and the 6-panel composite Figure 8 (`Figure_8.pdf` and `Figure_8.png`):
+
+    python scripts/run_fair_baselines_sim.py
+    python scripts/make_fig8_upgraded.py --out-dir reproduced_fig8
+
 ## Refit patient models from prepared inputs
 
 Start with an empty private work directory. Do not package work or input. HB_INPUT must point to the local study exports described below. Run the following from this folder.
